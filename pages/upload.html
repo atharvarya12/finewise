@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" x-data="{ 
+  sidebarOpen: true, 
+  log: [],
+  imported: []
+}">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload — FinWise</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../css/main.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: { 900: '#0a0a0b', 800: '#121214', 700: '#1a1a1d' },
+            indigo: { 500: '#6366f1' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-charcoal-900 text-slate-200 min-h-screen" x-init="imported = Store.Transactions.months()">
+
+  <!-- Sidebar (Shared component style) -->
+  <aside
+    class="fixed inset-y-0 left-0 w-64 bg-charcoal-800 border-r border-white/5 z-50 transition-transform duration-300 transform"
+    :class="sidebarOpen ? 'translate-x-0' : '-translate-x-64'">
+    <div class="p-6 flex items-center gap-3">
+      <div class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20">
+        <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+      </div>
+      <span class="text-xl font-semibold tracking-tight text-white">FinWise</span>
+    </div>
+    <nav class="mt-4 px-4 space-y-2">
+      <a href="../index.html" class="nav-item">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="upload.html" class="nav-item active">
+        <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+        <span>Upload</span>
+      </a>
+      <a href="transactions.html" class="nav-item">
+        <i data-lucide="list" class="w-5 h-5"></i>
+        <span>Transactions</span>
+      </a>
+      <a href="emis.html" class="nav-item">
+        <i data-lucide="credit-card" class="w-5 h-5"></i>
+        <span>EMI Tracker</span>
+      </a>
+      <a href="budget.html" class="nav-item">
+        <i data-lucide="pie-chart" class="w-5 h-5"></i>
+        <span>Budget</span>
+      </a>
+      <a href="insights.html" class="nav-item">
+        <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <span>AI Insights</span>
+      </a>
+      <a href="settings.html" class="nav-item">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+        <span>Settings</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="transition-all duration-300" :class="sidebarOpen ? 'ml-64' : 'ml-0'">
+    <header class="p-8">
+      <h1 class="text-3xl font-bold text-white tracking-tight">Import Statement</h1>
+      <p class="text-slate-400 text-sm mt-1">Upload PDF or CSV from your bank</p>
+    </header>
+
+    <div class="px-8 pb-12 overflow-y-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Credit Card -->
+        <div class="glass-card p-8 flex flex-col items-center text-center group relative overflow-hidden">
+          <input type="file" accept=".pdf,.csv,.txt" class="absolute inset-0 opacity-0 cursor-pointer z-10"
+            @change="handleFileUpload($event, 'credit-card')">
+          <div
+            class="w-16 h-16 bg-indigo-500/10 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+            <i data-lucide="credit-card" class="w-8 h-8 text-indigo-400"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-white mb-2">Credit Card</h3>
+          <p class="text-xs text-slate-500 leading-relaxed mb-4">HDFC, SBI, Axis, ICICI — monthly PDF or CSV statement
+          </p>
+          <div class="flex gap-2 text-[10px] uppercase font-bold tracking-widest text-slate-600">
+            <span>PDF</span><span>•</span><span>CSV</span><span>•</span><span>TXT</span>
+          </div>
+        </div>
+
+        <!-- Bank Account -->
+        <div class="glass-card p-8 flex flex-col items-center text-center group relative overflow-hidden">
+          <input type="file" accept=".pdf,.csv,.txt,.xlsx" class="absolute inset-0 opacity-0 cursor-pointer z-10"
+            @change="handleFileUpload($event, 'bank-account')">
+          <div
+            class="w-16 h-16 bg-indigo-500/10 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+            <i data-lucide="landmark" class="w-8 h-8 text-indigo-400"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-white mb-2">Bank Account</h3>
+          <p class="text-xs text-slate-500 leading-relaxed mb-4">Savings or Current account statements from any major
+            bank</p>
+          <div class="flex gap-2 text-[10px] uppercase font-bold tracking-widest text-slate-600">
+            <span>PDF</span><span>•</span><span>CSV</span><span>•</span><span>XLSX</span>
+          </div>
+        </div>
+
+        <!-- Portfolio -->
+        <div class="glass-card p-8 flex flex-col items-center text-center opacity-50 grayscale cursor-not-allowed">
+          <div class="w-16 h-16 bg-slate-500/10 rounded-2xl flex items-center justify-center mb-4">
+            <i data-lucide="trending-up" class="w-8 h-8 text-slate-400"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-400 mb-2">Portfolio</h3>
+          <p class="text-xs text-slate-500 leading-relaxed mb-4">Zerodha, Groww (Coming Soon)</p>
+          <div class="text-[10px] uppercase font-bold tracking-widest text-slate-600">CSV Only</div>
+        </div>
+      </div>
+
+      <!-- Log Section -->
+      <div class="glass-card p-6 mb-8">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2">
+            <i data-lucide="terminal" class="w-4 h-4 text-indigo-400"></i> Import Log
+          </h3>
+          <button @click="log = [];" class="text-xs text-slate-500 hover:text-white transition-colors">Clear
+            Log</button>
+        </div>
+        <div id="parseLog" class="space-y-1 max-h-48 overflow-y-auto pr-4 scroll-smooth">
+          <template x-if="log.length === 0">
+            <div class="text-xs text-slate-600 italic">Select a file above to begin analysis...</div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Imported Data Section -->
+      <div x-show="imported.length > 0" class="glass-card p-6 mb-8 animate-in" x-cloak>
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-sm font-bold uppercase tracking-widest text-slate-500">Stored Data</h3>
+          <button @click="if(confirm('Clear all data points?')){Store.clearAll(); imported=[]; location.reload();}"
+            class="text-xs text-red-400/70 hover:text-red-400 transition-colors">Wipe All Data</button>
+        </div>
+        <div class="space-y-4">
+          <template x-for="ym in imported" :key="ym">
+            <div
+              class="flex items-center justify-between py-3 border-b border-white/5 last:border-0 hover:bg-white/[0.02] -mx-2 px-2 rounded-lg transition-colors">
+              <div>
+                <div class="text-sm font-semibold text-white" x-text="ym"></div>
+                <div class="text-[10px] text-slate-500 uppercase tracking-wider"
+                  x-text="`${Store.Transactions.byMonth(ym).length} Transactions` "></div>
+              </div>
+              <div class="text-sm font-mono text-red-400"
+                x-text="`-${Analytics.fmt(Store.Transactions.byMonth(ym).reduce((s,t)=>s+t.amount,0))}`"></div>
+            </div>
+          </template>
+          <div class="pt-4 flex justify-end">
+            <button onclick="window.location.href='transactions.html'"
+              class="btn-primary text-xs flex items-center gap-2">
+              View All <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card p-6 bg-indigo-500/5 group">
+        <div class="flex gap-4">
+          <div class="p-3 bg-indigo-500/10 rounded-xl max-h-min group-hover:scale-110 transition-transform">
+            <i data-lucide="shield-check" class="w-6 h-6 text-indigo-400"></i>
+          </div>
+          <div class="space-y-2">
+            <h4 class="text-white font-medium">Privacy First Parsing</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              FinWise uses <strong>PDF.js</strong> to extract text directly within your browser.
+              No files or financial details ever leave your computer.
+              Passwords are only used locally to decrypt your statements and are never stored.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Main content continues... -->
+
+  <script src="../js/store.js"></script>
+  <script src="../js/parser.js"></script>
+  <script src="../js/analytics.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    const logEl = document.getElementById('parseLog');
+
+    async function handleFileUpload(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (type === 'stocks') { toast('Stock holdings import coming soon!', 'info'); return; }
+
+      await runParseProcess(file, type);
+      event.target.value = '';
+    }
+
+    async function runParseProcess(file, type, password = null) {
+      const logContainer = document.getElementById('parseLog');
+
+      try {
+        const { format, transactions } = await Parser.processFile(file, (type, msg) => {
+          logLine(logContainer, type, msg);
+        }, password);
+
+        if (format === 'PASSWORD_REQUIRED') {
+          logInlinePasswordRequest(file, type);
+          return;
+        }
+
+        if (transactions.length > 0) {
+          const added = Store.Transactions.add(transactions);
+          Alpine.$data(document.querySelector('body')).imported = Store.Transactions.months();
+          toast(`Successfully imported ${added} transactions from ${file.name}`, 'ok');
+          updateDataBadge();
+        }
+      } catch (e) {
+        logLine(logContainer, 'err', `Import error: ${e.message}`);
+      }
+    }
+
+    function logInlinePasswordRequest(file, type) {
+      const container = document.getElementById('parseLog');
+      const row = document.createElement('div');
+      row.className = 'flex flex-col gap-3 p-4 my-2 glass-card border-indigo-500/30 bg-indigo-500/5 animate-in';
+      row.innerHTML = `
+        <div class="flex items-center gap-2 text-indigo-400 text-xs font-bold uppercase tracking-wider">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>Password Protected PDF</span>
+        </div>
+        <div class="flex gap-2">
+          <input type="password" placeholder="Enter statement password..." 
+                 class="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500 transition-colors">
+          <button class="btn-primary text-[10px] px-4 py-1.5 uppercase font-bold tracking-widest shrink-0">Unlock & Import</button>
+        </div>
+      `;
+
+      const input = row.querySelector('input');
+      const btn = row.querySelector('button');
+
+      const unlock = async () => {
+        const pwd = input.value.trim();
+        if (!pwd) return;
+        row.innerHTML = `<div class="text-xs text-indigo-400 italic py-1 flex items-center gap-2">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin"></i> Decrypting ${file.name}...
+        </div>`;
+        if (window.lucide) lucide.createIcons();
+        await runParseProcess(file, type, pwd);
+      };
+
+      btn.onclick = unlock;
+      input.onkeydown = (e) => { if (e.key === 'Enter') unlock(); };
+
+      container.appendChild(row);
+      container.scrollTop = container.scrollHeight;
+      if (window.lucide) lucide.createIcons();
+    }
+  </script>
+</body>
+
+</html>

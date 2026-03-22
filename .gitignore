@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+*.pdf
+{css,js,pages}/
+# The above folder seems to have some weird naming from earlier ls, let me re-check. No, it was just a directory named "{css,js,pages}". 
+# Actually, looking at the ls -la, it seems there is a directory named "{css,js,pages}" AND also css, js, pages. 
+# I should probably ask the user about "{css,js,pages}" or just ignore it if it's a mistake.
+# For now, let's just ignore the PDF and common stuff.

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" x-data="{ sidebarOpen: true, addModal: false }">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EMI Tracker — FinWise</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="../css/main.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: { 900: '#0a0a0b', 800: '#121214', 700: '#1a1a1d' },
+            indigo: { 500: '#6366f1' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-charcoal-900 text-slate-200 min-h-screen">
+
+  <aside
+    class="fixed inset-y-0 left-0 w-64 bg-charcoal-800 border-r border-white/5 z-50 transition-transform duration-300 transform"
+    :class="sidebarOpen ? 'translate-x-0' : '-translate-x-64'">
+    <div class="p-6 flex items-center gap-3">
+      <div class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20">
+        <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+      </div>
+      <span class="text-xl font-semibold tracking-tight text-white">FinWise</span>
+    </div>
+    <nav class="mt-4 px-4 space-y-2">
+      <a href="../index.html" class="nav-item">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="upload.html" class="nav-item">
+        <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+        <span>Upload</span>
+      </a>
+      <a href="transactions.html" class="nav-item">
+        <i data-lucide="list" class="w-5 h-5"></i>
+        <span>Transactions</span>
+      </a>
+      <a href="emis.html" class="nav-item active">
+        <i data-lucide="credit-card" class="w-5 h-5"></i>
+        <span>EMI Tracker</span>
+      </a>
+      <a href="budget.html" class="nav-item">
+        <i data-lucide="pie-chart" class="w-5 h-5"></i>
+        <span>Budget</span>
+      </a>
+      <a href="insights.html" class="nav-item">
+        <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <span>AI Insights</span>
+      </a>
+      <a href="settings.html" class="nav-item">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+        <span>Settings</span>
+      </a>
+    </nav>
+  </aside>
+
+  <main class="transition-all duration-300" :class="sidebarOpen ? 'ml-64' : 'ml-0'">
+    <header class="p-8 flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-white tracking-tight">EMI Tracker</h1>
+        <p id="emiSub" class="text-slate-400 text-sm mt-1">Analyzing your active loans</p>
+      </div>
+      <button @click="addModal = true" class="btn-primary flex items-center gap-2">
+        <i data-lucide="plus" class="w-4 h-4"></i> Add EMI
+      </button>
+    </header>
+
+    <div class="px-8 pb-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8" id="emiMetrics"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div class="lg:col-span-2 glass-card p-6">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500">Repayment Schedule</h3>
+            <span class="text-[10px] text-slate-600 font-mono uppercase">Next 8 Months</span>
+          </div>
+          <div class="h-[220px]">
+            <canvas id="scheduleChart"></canvas>
+          </div>
+        </div>
+        <div class="glass-card p-6">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-6">Split by Loan</h3>
+          <div class="h-[180px]">
+            <canvas id="emiPieChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" id="emiGrid"></div>
+    </div>
+  </main>
+
+  <div x-show="addModal"
+    class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-charcoal-900/80 backdrop-blur-sm animate-in"
+    x-cloak>
+    <div @click.away="addModal = false" class="glass-card w-full max-w-lg p-8 shadow-2xl">
+      <h3 class="text-2xl font-bold text-white mb-6">Record New EMI</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="text-[10px] uppercase font-bold tracking-widest text-slate-500 mb-1.5 block">Loan Name</label>
+          <input id="emiName" placeholder="e.g. MacBook Air"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition-colors">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-[10px] uppercase font-bold tracking-widest text-slate-500 mb-1.5 block">Principal
+              (₹)</label>
+            <input id="emiPrincipal" type="number"
+              class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white">
+          </div>
+          <div>
+            <label class="text-[10px] uppercase font-bold tracking-widest text-slate-500 mb-1.5 block">Annual Rate
+              (%)</label>
+            <input id="emiRate" type="number" step="0.1"
+              class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-[10px] uppercase font-bold tracking-widest text-slate-500 mb-1.5 block">Tenure
+              (Months)</label>
+            <input id="emiTenure" type="number"
+              class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white">
+          </div>
+          <div>
+            <label class="text-[10px] uppercase font-bold tracking-widest text-slate-500 mb-1.5 block">Start
+              Month</label>
+            <input id="emiStart" type="month"
+              class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white">
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] uppercase font-bold tracking-widest text-slate-500 mb-1.5 block">Lender /
+            Source</label>
+          <input id="emiSource" placeholder="Amazon, HDFC"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white">
+        </div>
+        <div id="emiCalcPreview" class="p-4 bg-indigo-500/5 rounded-xl text-xs text-center text-indigo-300 font-mono">
+        </div>
+        <div class="flex gap-4 pt-4">
+          <button @click="addModal = false" class="flex-1 btn-outline py-3">Cancel</button>
+          <button onclick="saveEmi()" class="flex-1 btn-primary py-3">Save Loan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/store.js"></script>
+  <script src="../js/analytics.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    const PALETTE = ['#6366f1', '#fbbf24', '#10b981', '#ef4444', '#a855f7', '#f97316', '#06b6d4'];
+    function render() {
+      const { active, totalMonthly, totalInterest } = Analytics.emiSummary();
+      document.getElementById('emiSub').textContent = `${active.length} active loans · ${Analytics.fmt(totalMonthly)}/mo`;
+      const proj = Analytics.projectedNextBill();
+      document.getElementById('emiMetrics').innerHTML = [
+        { label: 'Monthly Outflow', value: Analytics.fmt(totalMonthly), color: 'text-indigo-400', icon: 'calendar' },
+        { label: 'Interest Rem.', value: Analytics.fmt(totalInterest), color: 'text-amber-400', icon: 'trending-up' },
+        { label: 'Active Loans', value: active.length, color: 'text-emerald-400', icon: 'layers' },
+        { label: 'Next Bill Proj.', value: Analytics.fmt(proj.total), color: 'text-indigo-500 font-bold', icon: 'zap' },
+      ].map(c => `
+        <div class="glass-card p-6 border-l-4 border-indigo-500">
+          <div class="flex items-center gap-3 mb-2">
+            <i data-lucide="${c.icon}" class="w-4 h-4 text-slate-500"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500">${c.label}</span>
+          </div>
+          <div class="text-2xl font-bold text-white">${c.value}</div>
+        </div>
+      `).join('');
+      renderGrid(active);
+      renderSchedule(active);
+      renderPie(active);
+      if (window.lucide) lucide.createIcons();
+    }
+    function renderGrid(active) {
+      const grid = document.getElementById('emiGrid');
+      grid.innerHTML = active.map((e, i) => {
+        const rem = Store.EMIs.monthsRemaining(e);
+        const pct = Math.round(((e.tenureMonths - rem) / e.tenureMonths) * 100);
+        const color = PALETTE[i % PALETTE.length];
+        return `
+          <div class="glass-card p-6">
+            <div class="flex justify-between mb-4">
+              <div>
+                <h4 class="font-bold text-white">${e.name}</h4>
+                <div class="text-[10px] text-slate-500">${e.source || '—'}</div>
+              </div>
+              <div class="text-right">
+                <div class="font-bold" style="color:${color}">${Analytics.fmt(e.monthlyEmi)}</div>
+                <button onclick="deleteEmi('${e.id}')" class="text-[9px] text-red-400 uppercase font-bold">Delete</button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between text-[10px] uppercase font-bold">
+                <span class="text-slate-500">${pct}% paid</span>
+                <span>${rem} left</span>
+              </div>
+              <div class="h-1 bg-white/5 rounded-full overflow-hidden">
+                <div class="h-full" style="width:${pct}%; background:${color}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function renderSchedule(active) {
+      const ctx = document.getElementById('scheduleChart').getContext('2d');
+      const labels = [];
+      const now = new Date();
+      for (let i = 0; i < 8; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+        labels.push(d.toLocaleString('en', { month: 'short' }) + ' ' + d.getFullYear());
+      }
+      const datasets = active.map((e, i) => {
+        const data = labels.map((_, li) => {
+          const d = new Date(now.getFullYear(), now.getMonth() + li, 1);
+          const [sy, sm] = e.startMonth.split('-').map(Number);
+          const start = new Date(sy, sm - 1, 1);
+          const end = new Date(sy, sm - 1 + e.tenureMonths, 1);
+          return (d >= start && d < end) ? Math.round(e.monthlyEmi || 0) : 0;
+        });
+        return { label: e.name, data, backgroundColor: PALETTE[i % PALETTE.length], borderRadius: 4 };
+      });
+      new Chart(ctx, {
+        type: 'bar', data: { labels, datasets }, options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 } } } },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { color: '#64748b' } },
+            y: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } }
+          }
+        }
+      });
+    }
+    function renderPie(active) {
+      if (!active.length) return;
+      new Chart(document.getElementById('emiPieChart').getContext('2d'), {
+        type: 'doughnut',
+        data: { labels: active.map(e => e.name), datasets: [{ data: active.map(e => e.monthlyEmi), backgroundColor: PALETTE, borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '80%', plugins: { legend: { display: false } } }
+      });
+    }
+    function saveEmi() {
+      const name = document.getElementById('emiName').value;
+      const principal = parseFloat(document.getElementById('emiPrincipal').value);
+      const rate = parseFloat(document.getElementById('emiRate').value);
+      const tenure = parseInt(document.getElementById('emiTenure').value);
+      const start = document.getElementById('emiStart').value;
+      const source = document.getElementById('emiSource').value;
+      if (!name || !principal || !tenure || !start) return toast('Fill all fields', 'err');
+      Store.EMIs.add({ name, principal, rate: rate || 0, tenureMonths: tenure, startMonth: start, source });
+      location.reload();
+    }
+    function deleteEmi(id) { if (confirm('Delete?')) { Store.EMIs.remove(id); location.reload(); } }
+    render();
+  </script>
+</body>
+
+</html>

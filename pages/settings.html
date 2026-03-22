@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" x-data="{ sidebarOpen: true }">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — FinWise</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../css/main.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: { 900: '#0a0a0b', 800: '#121214', 700: '#1a1a1d' },
+            indigo: { 500: '#6366f1' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-charcoal-900 text-slate-200 min-h-screen">
+
+  <aside
+    class="fixed inset-y-0 left-0 w-64 bg-charcoal-800 border-r border-white/5 z-50 transition-transform duration-300 transform"
+    :class="sidebarOpen ? 'translate-x-0' : '-translate-x-64'">
+    <div class="p-6 flex items-center gap-3">
+      <div class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20">
+        <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+      </div>
+      <span class="text-xl font-semibold tracking-tight text-white">FinWise</span>
+    </div>
+    <nav class="mt-4 px-4 space-y-2">
+      <a href="../index.html" class="nav-item">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="upload.html" class="nav-item">
+        <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+        <span>Upload</span>
+      </a>
+      <a href="transactions.html" class="nav-item">
+        <i data-lucide="list" class="w-5 h-5"></i>
+        <span>Transactions</span>
+      </a>
+      <a href="emis.html" class="nav-item">
+        <i data-lucide="credit-card" class="w-5 h-5"></i>
+        <span>EMI Tracker</span>
+      </a>
+      <a href="budget.html" class="nav-item">
+        <i data-lucide="pie-chart" class="w-5 h-5"></i>
+        <span>Budget</span>
+      </a>
+      <a href="insights.html" class="nav-item">
+        <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <span>AI Insights</span>
+      </a>
+      <a href="settings.html" class="nav-item active">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+        <span>Settings</span>
+      </a>
+    </nav>
+  </aside>
+
+  <main class="transition-all duration-300" :class="sidebarOpen ? 'ml-64' : 'ml-0'">
+    <header class="p-8 flex items-center justify-between">
+      <h1 class="text-3xl font-bold text-white tracking-tight">Settings</h1>
+      <button onclick="saveAll()" class="btn-primary px-8">Save Changes</button>
+    </header>
+
+    <div class="px-8 pb-12 max-w-4xl">
+      <div class="space-y-8">
+
+        <div class="glass-card p-8">
+          <div class="flex items-center gap-3 mb-8">
+            <i data-lucide="brain" class="w-5 h-5 text-indigo-400"></i>
+            <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500">AI Configuration</h3>
+          </div>
+          <div class="space-y-6">
+            <div>
+              <label class="text-[10px] uppercase font-bold tracking-widest text-slate-500 mb-1.5 block">Claude API
+                Key</label>
+              <input id="apiKey" type="password" placeholder="sk-ant-api..."
+                class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500">
+              <p class="text-[10px] text-slate-600 mt-2">Get your key from console.anthropic.com. Stored locally in your
+                browser.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card p-8">
+          <div class="flex items-center gap-3 mb-8">
+            <i data-lucide="user" class="w-5 h-5 text-indigo-400"></i>
+            <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500">Preferences</h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="text-[10px] uppercase font-bold tracking-widest text-slate-500 mb-1.5 block">Display
+                Name</label>
+              <input id="userName" placeholder="Your Name"
+                class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500">
+            </div>
+            <div>
+              <label class="text-[10px] uppercase font-bold tracking-widest text-slate-500 mb-1.5 block">Currency
+                Symbol</label>
+              <input id="currency" placeholder="₹"
+                class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500">
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card p-8">
+          <div class="flex items-center gap-3 mb-8">
+            <i data-lucide="database" class="w-5 h-5 text-indigo-400"></i>
+            <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500">Data Management</h3>
+          </div>
+          <div class="space-y-6">
+            <div class="flex items-center justify-between p-4 bg-white/[0.02] rounded-2xl border border-white/5">
+              <div>
+                <div class="text-sm font-bold text-white">Export All Data</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Download your history as a JSON file.</div>
+              </div>
+              <button onclick="exportData()" class="btn-outline px-6">Export</button>
+            </div>
+
+            <div class="flex items-center justify-between p-4 bg-red-500/5 rounded-2xl border border-red-500/10">
+              <div>
+                <div class="text-sm font-bold text-red-400">Clear All Data</div>
+                <div class="text-[10px] text-red-400/60 mt-0.5">Permanently delete everything from this device.</div>
+              </div>
+              <button onclick="if(confirm('Delete everything?')){Store.clearAll();location.reload();}"
+                class="btn-outline border-red-500/50 text-red-500 hover:bg-red-500 hover:text-white px-6">Delete
+                All</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center py-8">
+          <div class="text-[10px] text-slate-600 font-bold uppercase tracking-[0.2em] mb-2 text-white">FinWise v1.0.0
+          </div>
+          <p class="text-[10px] text-slate-600">Built with Privacy in mind. Your data never leaves your device.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    function init() {
+      const s = Store.Settings.get();
+      document.getElementById('apiKey').value = s.apiKey || '';
+      document.getElementById('userName').value = s.name || '';
+      document.getElementById('currency').value = s.currency || '₹';
+      if (window.lucide) lucide.createIcons();
+    }
+    function saveAll() {
+      Store.Settings.save({
+        apiKey: document.getElementById('apiKey').value.trim(),
+        name: document.getElementById('userName').value.trim(),
+        currency: document.getElementById('currency').value.trim() || '₹',
+      });
+      toast('Settings updated', 'ok');
+    }
+    function exportData() {
+      const data = Store.exportAll();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `finwise-export.json`;
+      a.click();
+    }
+    init();
+  </script>
+</body>
+
+</html>
